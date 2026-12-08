@@ -48,3 +48,4 @@ Volt::route('/battleship/play/{code}', 'battleship-room')->name('battleship.room
 Volt::route('/sudoku', 'sudoku')->name('sudoku');
 Route::view('/snake', 'snake')->name('snake');
 Route::view('/2048', 'game2048')->name('game2048');
+Route::view('/breakout', 'breakout')->name('breakout');

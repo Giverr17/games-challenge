@@ -55,6 +55,11 @@
             <h2 class="text-xl font-semibold">🧩 2048</h2>
             <p class="text-gray-500 mt-2">Slide, merge and chase the 2048 tile. One rule, reused for four directions.</p>
         </a>
+                <a href="{{ route('breakout') }}"
+            class="block rounded-xl border border-gray-200 p-6 hover:shadow-lg transition">
+            <h2 class="text-xl font-semibold">🧱 Breakout</h2>
+            <p class="text-gray-500 mt-2">Ball, paddle and bricks. Continuous motion, delta time and collisions.</p>
+        </a>
 
     </div>
 </body>
