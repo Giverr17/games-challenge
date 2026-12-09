@@ -1,14 +1,34 @@
 import { useState, useEffect, useRef } from 'react';
-import { W, H, R, PADDLE_W, PADDLE_H, PADDLE_Y, newGame, launch, advance } from './rules';
+import { W, H, R, PADDLE_W, PADDLE_H, PADDLE_Y, newGame, launch, nextLevel, advance } from './rules';
 
 const MAX_DT = 0.05;        // never let one frame count as more than 50 ms
 const PADDLE_SPEED = 450;   // keyboard paddle speed, px per second (distance = speed x time again)
+const BEST_KEY = 'breakout-best';   // where the best score is kept in the browser
 const ROW_COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6'];
 const LEFT_KEYS = ['ArrowLeft', 'a', 'A'];
 const RIGHT_KEYS = ['ArrowRight', 'd', 'D'];
 
+// The best score is the one thing that must survive closing the page, so it goes in localStorage.
+// (It can fail in private windows, so every read and write is wrapped.)
+function loadBest() {
+    try {
+        const n = Number(localStorage.getItem(BEST_KEY));
+        return Number.isFinite(n) && n > 0 ? n : 0;
+    } catch {
+        return 0;
+    }
+}
+
+function saveBest(n) {
+    try {
+        localStorage.setItem(BEST_KEY, String(n));
+    } catch {
+        // nothing to do: the best score just won't be remembered
+    }
+}
+
 // Draw one picture of the game. It only READS the state; it never changes it.
-function draw(ctx, g, paused) {
+function draw(ctx, g, paused, best) {
     // background
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, 0, W, H);
@@ -30,11 +50,16 @@ function draw(ctx, g, paused) {
     ctx.arc(g.ball.x, g.ball.y, R, 0, Math.PI * 2);
     ctx.fill();
 
-    // score and lives
+    // score, level and lives (and the best score under the score)
     ctx.fillStyle = '#94a3b8';
     ctx.font = '16px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(`Score ${g.score}`, 12, 28);
+    ctx.font = '13px sans-serif';
+    ctx.fillText(`Best ${best}`, 12, 46);
+    ctx.font = '16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`Level ${g.level}`, W / 2, 28);
     ctx.textAlign = 'right';
     ctx.fillText(`Lives ${g.lives}`, W - 12, 28);
 
@@ -44,9 +69,14 @@ function draw(ctx, g, paused) {
     if (g.status === 'ready') {
         ctx.font = '18px sans-serif';
         ctx.fillText('Tap, click or press Space to launch', W / 2, H / 2 + 60);
-    } else if (g.status === 'over' || g.status === 'won') {
+    } else if (g.status === 'won') {
         ctx.font = 'bold 32px sans-serif';
-        ctx.fillText(g.status === 'won' ? 'You cleared every brick!' : 'Game over', W / 2, H / 2);
+        ctx.fillText(`Level ${g.level} cleared!`, W / 2, H / 2);
+        ctx.font = '18px sans-serif';
+        ctx.fillText(`Tap, click or press Space for level ${g.level + 1}`, W / 2, H / 2 + 36);
+    } else if (g.status === 'over') {
+        ctx.font = 'bold 32px sans-serif';
+        ctx.fillText('Game over', W / 2, H / 2);
         ctx.font = '18px sans-serif';
         ctx.fillText('Tap, click or press Space to play again', W / 2, H / 2 + 36);
     }
@@ -72,6 +102,8 @@ export default function BreakoutApp() {
     const input = useRef({ paddleX: W / 2 });
     // Which keys are held down right now
     const keys = useRef({ left: false, right: false });
+    // The best score: a ref, because the loop reads it and nothing else needs to redraw for it
+    const best = useRef(loadBest());
 
     // Pause: state for the button text, and a ref mirror so the loop (created once) sees the fresh value
     const [paused, setPaused] = useState(false);
@@ -88,6 +120,14 @@ export default function BreakoutApp() {
         setPause(!pausedRef.current);
     }
 
+    // The one action for Space, a click or a tap: launch, play again, or go to the next level
+    function primaryAction() {
+        const status = game.current.status;
+        if (status === 'ready') game.current = launch(game.current);
+        else if (status === 'over') game.current = newGame();
+        else if (status === 'won') game.current = nextLevel(game.current);
+    }
+
     // The loop. It starts once, and the cleanup stops it when we leave the page.
     useEffect(() => {
         const ctx = canvasRef.current.getContext('2d');
@@ -100,7 +140,7 @@ export default function BreakoutApp() {
             last = now;     // while paused we still update this, so resuming never gives a big dt
 
             if (pausedRef.current) {
-                draw(ctx, game.current, true);
+                draw(ctx, game.current, true, best.current);
                 rafId = requestAnimationFrame(frame);
                 return;
             }
@@ -112,7 +152,13 @@ export default function BreakoutApp() {
             // the rules do all the work: advance slices the frame and calls step for each slice
             game.current = advance(game.current, dt, { paddleX: input.current.paddleX });
 
-            draw(ctx, game.current, false);
+            // a new best score is saved the moment it happens (only when the score goes up)
+            if (game.current.score > best.current) {
+                best.current = game.current.score;
+                saveBest(best.current);
+            }
+
+            draw(ctx, game.current, false, best.current);
             rafId = requestAnimationFrame(frame);
         }
 
@@ -132,9 +178,7 @@ export default function BreakoutApp() {
             } else if (e.key === ' ' || e.key === 'Enter') {
                 e.preventDefault();                     // Space would scroll the page
                 if (pausedRef.current) return;
-                const status = game.current.status;
-                if (status === 'ready') game.current = launch(game.current);
-                else if (status === 'over' || status === 'won') game.current = newGame();
+                primaryAction();
             }
         }
 
@@ -183,9 +227,7 @@ export default function BreakoutApp() {
         e.currentTarget.setPointerCapture(e.pointerId);         // keep following a finger that slides off the canvas
         input.current.paddleX = gameX(e);
 
-        const status = game.current.status;
-        if (status === 'ready') game.current = launch(game.current);
-        else if (status === 'over' || status === 'won') game.current = newGame();
+        primaryAction();
     }
 
     return (

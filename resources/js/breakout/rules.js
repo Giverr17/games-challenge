@@ -20,7 +20,9 @@ const BRICK_TOP = 60;
 export const START_LIVES = 3;
 export const FIXED_STEP = 1 / 120;       // the longest slice we simulate at once, in seconds
 const POINTS = 10;
-
+const LEVEL_SPEED_STEP = 40;   // each level the ball is this much faster, px per second
+const MAX_SPEED = 480;         // never faster than this (the slices stay small enough)
+export const levelSpeed = level => Math.min(SPEED + (level - 1) * LEVEL_SPEED_STEP, MAX_SPEED);
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 
 
@@ -53,22 +55,24 @@ export function newGame() {
         ball: restBall(paddleX),
         paddleX,
         bricks: makeBricks(),
+        level:1,
         score: 0,
         lives: START_LIVES,
-        status: 'ready',                 // ready | playing | over | won
+        status: 'ready',                 // ready | playing | over | won(won=level has been cleared)
     };
 }
 
 export function launch(state, rand = Math.random) {
     if (state.status !== 'ready') return state;
     const angle = (rand() * 2 - 1) * (Math.PI / 6);
-    return {
-        ...state,
-        status: 'playing',
-        ball: { ...state.ball, vx: SPEED * Math.sin(angle), vy: -SPEED * Math.cos(angle) },
-    }
+    const speed = levelSpeed(state.level);
+    return { ...state, status: 'playing',
+        ball: { ...state.ball, vx: speed * Math.sin(angle), vy: -speed * Math.cos(angle) } };
 }
-
+export function nextLevel(state) {
+    if (state.status !== 'won') return state;
+    return { ...state, level: state.level + 1, bricks: makeBricks(), ball: restBall(state.paddleX), status: 'ready' };
+}
 export function circleHitsRect(x, y, rect) {
     const cx = clamp(x, rect.x, rect.x + rect.w);
     const cy = clamp(y, rect.y, rect.y + rect.h);
