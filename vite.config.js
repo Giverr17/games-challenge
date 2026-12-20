@@ -12,6 +12,7 @@ export default defineConfig({
                 'resources/js/snake/Main.jsx',
                 'resources/js/game2048/main.jsx',
                 'resources/js/breakout/main.jsx',
+                'resources/js/tetris/main.jsx',
                 
 ],
             refresh: true,
