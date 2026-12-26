@@ -60,10 +60,16 @@
             <h2 class="text-xl font-semibold">🧱 Breakout</h2>
             <p class="text-gray-500 mt-2">Ball, paddle and bricks. Continuous motion, delta time and collisions.</p>
         </a>
+        
         <a href="{{ route('tetris') }}"
             class="block rounded-xl border border-gray-200 p-6 hover:shadow-lg transition">
             <h2 class="text-xl font-semibold">🟦 Tetris</h2>
             <p class="text-gray-500 mt-2">Rotate, drop and clear lines. Tetrominoes, gravity and lock delay.</p>
+        </a>
+        <a href="{{ route('flappy') }}"
+            class="block rounded-xl border border-gray-200 p-6 hover:shadow-lg transition">
+            <h2 class="text-xl font-semibold">🐤 Flappy Bird</h2>
+            <p class="text-gray-500 mt-2">Tap to flap through the pipes. Gravity, impulse and scrolling obstacles.</p>
         </a>
 
     </div>

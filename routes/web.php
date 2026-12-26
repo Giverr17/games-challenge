@@ -50,3 +50,4 @@ Route::view('/snake', 'snake')->name('snake');
 Route::view('/2048', 'game2048')->name('game2048');
 Route::view('/breakout', 'breakout')->name('breakout');
 Route::view('/tetris', 'tetris')->name('tetris');
+Route::view('/flappy', 'flappy')->name('flappy');

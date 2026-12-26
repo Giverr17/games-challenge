@@ -13,6 +13,7 @@ export default defineConfig({
                 'resources/js/game2048/main.jsx',
                 'resources/js/breakout/main.jsx',
                 'resources/js/tetris/main.jsx',
+                'resources/js/flappy/main.jsx',
                 
 ],
             refresh: true,
