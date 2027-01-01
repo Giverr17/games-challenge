@@ -71,6 +71,11 @@
             <h2 class="text-xl font-semibold">🐤 Flappy Bird</h2>
             <p class="text-gray-500 mt-2">Tap to flap through the pipes. Gravity, impulse and scrolling obstacles.</p>
         </a>
+        <a href="{{ route('whack-a-mole') }}"
+            class="block rounded-xl border border-gray-200 p-6 hover:shadow-lg transition">
+            <h2 class="text-xl font-semibold">🔨 Whack-a-Mole</h2>
+            <p class="text-gray-500 mt-2">Spot the moles and hit them fast. Timers, pop-ups and reaction speed.</p>
+        </a>
 
     </div>
 </body>

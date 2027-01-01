@@ -14,6 +14,7 @@ export default defineConfig({
                 'resources/js/breakout/main.jsx',
                 'resources/js/tetris/main.jsx',
                 'resources/js/flappy/main.jsx',
+                'resources/js/whack-a-mole/main.jsx',
                 
 ],
             refresh: true,
